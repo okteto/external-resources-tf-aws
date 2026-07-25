@@ -14,6 +14,9 @@ build:
   check:
     context: check
 
+  status:
+    context: status
+
   e2e:
     context: e2e
 
@@ -61,6 +64,11 @@ deploy:
      helm upgrade --install check check/chart --set image=${OKTETO_BUILD_CHECK_IMAGE} --set bucket="$S3_BUCKET_NAME"
      echo "OKTETO_EXTERNAL_API_DOCS_ENDPOINTS_DOCS_URL=https://check-${OKTETO_NAMESPACE}.${OKTETO_DOMAIN}/docs" >> $OKTETO_ENV
 
+  - name: Deploy the Status microservice
+    command: |
+     helm upgrade --install status status/chart --set image=${OKTETO_BUILD_STATUS_IMAGE} --set queue="$SQS_QUEUE_NAME" --set bucket="$S3_BUCKET_NAME"
+     echo "OKTETO_EXTERNAL_STATUS_ENDPOINTS_DASHBOARD_URL=https://status-${OKTETO_NAMESPACE}.${OKTETO_DOMAIN}" >> $OKTETO_ENV
+
 destroy:
   image: hashicorp/terraform:1.4
   commands:
@@ -98,6 +106,12 @@ external:
     notes: check/notes.md
     endpoints:
     - name: docs
+
+  status:
+    icon: dashboard
+    notes: status/notes.md
+    endpoints:
+    - name: dashboard
 
 dev:
   menu:

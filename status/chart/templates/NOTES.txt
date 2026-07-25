@@ -1,0 +1,2 @@
+Status service deployed. Access the dashboard at:
+  https://status-{{ .Release.Namespace }}.{{ (first .Values.ingress.hosts).host }}

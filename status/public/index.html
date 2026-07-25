@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>The Oktaco Shop — Status</title>
+  <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌯</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;1,900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #FE38C9;
+      --yellow: #FAFF00;
+      --blue: #00C4F5;
+      --purple: #120924;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--purple);
+      font-family: 'Roboto', sans-serif;
+      color: var(--blue);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 4em 1em 0;
+    }
+
+    .logo {
+      width: 10em;
+      display: block;
+      margin: 0 auto 2em;
+    }
+
+    h1 {
+      paint-order: stroke fill;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 3em;
+      letter-spacing: 0.2em;
+      color: var(--yellow);
+      text-shadow: -3px -2px 0px var(--pink);
+      -webkit-text-stroke: 2px var(--pink);
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 0.6em;
+    }
+
+    .overall-badge {
+      display: block;
+      text-align: center;
+      font-size: 1em;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5em;
+    }
+    .overall-badge.healthy  { color: var(--blue); }
+    .overall-badge.degraded { color: var(--yellow); }
+    .overall-badge.unhealthy { color: var(--pink); }
+    .overall-badge.loading  { color: rgba(0,196,245,0.5); }
+
+    .page-container {
+      box-shadow: 0px 0px 6px var(--pink);
+      border: 4px var(--pink) solid;
+      border-radius: 30px;
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto 4em;
+      padding: 2.5em 2em 3em;
+    }
+
+    .section-title {
+      font-size: 0.65em;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(0,196,245,0.6);
+      margin-bottom: 0.75em;
+      margin-top: 1.5em;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .component-list {
+      list-style: none;
+    }
+
+    .component {
+      display: flex;
+      align-items: center;
+      gap: 0.75em;
+      padding: 0.75em 0;
+      border-bottom: 2px dotted var(--blue);
+      font-size: 1.1em;
+    }
+    .component:last-child { border-bottom: none; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.healthy  { background: var(--blue);   box-shadow: 0 0 6px var(--blue); }
+    .dot.degraded { background: var(--yellow);  box-shadow: 0 0 6px var(--yellow); }
+    .dot.unhealthy { background: var(--pink);   box-shadow: 0 0 6px var(--pink); }
+    .dot.unknown  { background: rgba(0,196,245,0.3); }
+    .dot.loading  { background: rgba(0,196,245,0.2); }
+
+    .component-name {
+      flex: 1;
+      font-weight: 400;
+    }
+
+    .component-detail {
+      font-size: 0.75em;
+      opacity: 0.6;
+      margin-right: 0.5em;
+    }
+
+    .status-text {
+      font-size: 0.75em;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .status-text.healthy  { color: var(--blue); }
+    .status-text.degraded { color: var(--yellow); }
+    .status-text.unhealthy { color: var(--pink); }
+    .status-text.unknown  { color: rgba(0,196,245,0.5); }
+
+    .error-banner {
+      border: 2px solid var(--pink);
+      border-radius: 12px;
+      padding: 0.75em 1em;
+      color: var(--pink);
+      font-size: 0.875em;
+      margin-bottom: 1.5em;
+    }
+
+    .page-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5em;
+      align-items: center;
+      justify-content: flex-end;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.85em;
+      padding-bottom: 3em;
+    }
+
+    #refresh-info {
+      font-size: 0.75em;
+      color: rgba(0,196,245,0.4);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div>
+    <img src="/logo.png" alt="The Oktaco Shop" class="logo">
+    <h1>Status</h1>
+    <div id="overall-badge" class="overall-badge loading">Checking…</div>
+
+    <div class="page-container">
+      <div id="error-banner" class="error-banner" style="display:none"></div>
+
+      <div class="section-title">Microservices</div>
+      <ul class="component-list" id="services-list"></ul>
+
+      <div class="section-title">AWS Resources</div>
+      <ul class="component-list" id="aws-list"></ul>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <div id="refresh-info">Loading…</div>
+    <div>Powered by Okteto &amp; AWS</div>
+    <img src="/okteto.svg" alt="Okteto">
+  </footer>
+
+  <script>
+    const INTERVAL = 10000;
+    let countdown = INTERVAL / 1000;
+    let timer;
+
+    function statusLabel(s) {
+      return { healthy: 'Operational', degraded: 'Degraded', unhealthy: 'Outage', unknown: 'Unknown' }[s] || s;
+    }
+
+    function renderComponent(c) {
+      return `
+        <li class="component">
+          <div class="dot ${c.status}"></div>
+          <span class="component-name">${c.name}</span>
+          <span class="component-detail">${c.detail || ''}</span>
+          <span class="status-text ${c.status}">${statusLabel(c.status)}</span>
+        </li>`;
+    }
+
+    function renderPlaceholders(count) {
+      return Array.from({ length: count }, () => `
+        <li class="component">
+          <div class="dot loading"></div>
+          <span class="component-name" style="opacity:0.3">Checking…</span>
+        </li>`).join('');
+    }
+
+    function updateBadge(overall) {
+      const badge = document.getElementById('overall-badge');
+      badge.className = `overall-badge ${overall}`;
+      badge.textContent = {
+        healthy:  '✓ All systems operational',
+        degraded: '⚠ Partial outage',
+        unhealthy: '✗ Major outage',
+        loading:  'Checking…',
+      }[overall] || overall;
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/status');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        document.getElementById('error-banner').style.display = 'none';
+
+        const services = data.components.filter(c => c.type === 'service');
+        const aws     = data.components.filter(c => c.type === 'aws');
+
+        document.getElementById('services-list').innerHTML = services.map(renderComponent).join('');
+        document.getElementById('aws-list').innerHTML     = aws.map(renderComponent).join('');
+        updateBadge(data.overall);
+      } catch (e) {
+        const banner = document.getElementById('error-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Could not reach status API: ${e.message}`;
+        updateBadge('unhealthy');
+      }
+    }
+
+    function startCountdown() {
+      countdown = INTERVAL / 1000;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        countdown--;
+        document.getElementById('refresh-info').textContent = `Refreshes in ${countdown}s`;
+        if (countdown <= 0) {
+          fetchStatus();
+          countdown = INTERVAL / 1000;
+        }
+      }, 1000);
+    }
+
+    document.getElementById('services-list').innerHTML = renderPlaceholders(3);
+    document.getElementById('aws-list').innerHTML = renderPlaceholders(2);
+
+    fetchStatus().then(() => startCountdown());
+  </script>
+</body>
+</html>
