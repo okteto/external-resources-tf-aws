@@ -5,3 +5,5 @@ kitchen/dlv
 node_modules
 test-results
 playwright-report
+.agents/skills/*
+.claude/skills/*
