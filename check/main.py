@@ -1,6 +1,8 @@
 import boto3
+import json
 import os
 import tempfile
+import urllib.request
 import jinja2
 import uvicorn
 
@@ -19,7 +21,32 @@ template = env.get_template("receipt.j2")
 
 s3 = boto3.client('s3')
 s3Bucket = os.getenv("BUCKET")
+adminUrl = os.getenv("ADMIN")
 checks = {}
+
+
+def report_order(order_id, items, status):
+    """Best-effort report of an order status to the admin portal so it can keep
+    a persistent history. Failures are logged but never break the check flow."""
+    if not adminUrl:
+        return
+
+    try:
+        payload = json.dumps({
+            "orderId": order_id,
+            "items": [{"name": item.name} for item in items],
+            "status": status,
+        }).encode("utf-8")
+        request = urllib.request.Request(
+            f"{adminUrl}/api/orders",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        urllib.request.urlopen(request, timeout=5)
+        print(f"reported order {order_id} as {status} to the admin portal 🧾")
+    except Exception as e:
+        print(f"failed to report order {order_id} as {status}: {e}")
 
 
 class Item(BaseModel):
@@ -103,6 +130,8 @@ async def getReceipt(check_id):
 @app.delete("/checks/{check_id}")
 async def payCheck(check_id):
     if check_id in checks.keys():
+        # paying the check means the order has been picked up
+        report_order(check_id, checks[check_id].items, "picked_up")
         del checks[check_id]
         return
     

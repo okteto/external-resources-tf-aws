@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+		<title><%= title %></title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;1,900&display=swap" rel="stylesheet">
+
+		<link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22><%= emoji %></text></svg>">
+
+		<link rel="stylesheet" type="text/css" href="/reset.min.css">
+		<link rel="stylesheet" type="text/css" href="/style.css">
+	</head>
+	<body>
+		<%
+			function fmt(ts) {
+				if (!ts) return '—';
+				const d = new Date(ts);
+				return d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+			}
+			const labels = { placed: 'Placed', prepared: 'Prepared', picked_up: 'Picked up' };
+		%>
+		<div class="page-container orders-container">
+
+			<img src="<%= logo %>" alt="<%= title %>" class="logo" />
+
+			<div class="orders-header">
+				<h2>Orders</h2>
+				<form method="POST" action="/logout" class="logout-form">
+					<button type="submit" class="button-logout">Log out</button>
+				</form>
+			</div>
+
+			<form class="search-form" method="GET" action="/">
+				<input type="text" name="q" value="<%= q %>" placeholder="Search orders, items or status..." class="menu-input">
+				<button type="submit" class="button-search">Search</button>
+			</form>
+
+			<% if (locals.dbError) { %>
+				<div class="login-error">Could not reach the order database 🚫</div>
+			<% } %>
+
+			<div class="table-wrapper">
+				<table class="orders-table">
+					<thead>
+						<tr>
+							<th>Order</th>
+							<th>Items</th>
+							<th>Status</th>
+							<th>Placed</th>
+							<th>Prepared</th>
+							<th>Picked up</th>
+						</tr>
+					</thead>
+					<tbody>
+						<% if (!orders || orders.length === 0) { %>
+							<tr><td colspan="6" class="empty-row">No orders yet 🌮</td></tr>
+						<% } else { %>
+							<% orders.forEach(function(order) { %>
+								<tr>
+									<td class="order-id"><%= order.order_id %></td>
+									<td><%= (order.items || []).join(', ') %></td>
+									<td><span class="badge badge-<%= order.status %>"><%= labels[order.status] || order.status %></span></td>
+									<td><%= fmt(order.placed_at) %></td>
+									<td><%= fmt(order.prepared_at) %></td>
+									<td><%= fmt(order.picked_up_at) %></td>
+								</tr>
+							<% }) %>
+						<% } %>
+					</tbody>
+				</table>
+			</div>
+
+		</div>
+
+		<footer class="page-footer">
+			Powered by Okteto & AWS
+			<img src="/okteto.svg" alt="Okteto" />
+		</footer>
+	</body>
+</html>

@@ -30,6 +30,14 @@ test('check has title', async ({ page }) => {
 });
 
 
+test('admin has title', async ({ page }) => {
+  await page.goto(`https://admin-${process.env.OKTETO_NAMESPACE}.${process.env.OKTETO_DOMAIN}`);
+
+  // Unauthenticated requests are redirected to the login page
+  await expect(page).toHaveTitle('The Oktaco Shop - Admin');
+});
+
+
 test('menu input has correct placeholder', async ({ page }) => {
   await page.goto(`https://menu-${process.env.OKTETO_NAMESPACE}.${process.env.OKTETO_DOMAIN}`);
 

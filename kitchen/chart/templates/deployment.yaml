@@ -39,6 +39,8 @@ spec:
               value: "{{ .Values.queue }}"
             - name: CHECK
               value: "{{ .Values.check }}"
+            - name: ADMIN
+              value: "{{ .Values.admin }}"
             - name: GIN_MODE
               value: release
             - name: PORT

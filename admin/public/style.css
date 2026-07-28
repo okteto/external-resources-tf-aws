@@ -1,0 +1,263 @@
+:root {
+  --pink: #FE38C9;
+  --yellow: #FAFF00;
+  --blue: #00C4F5;
+  --purple: #120924;
+  --green: #3DFA8B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--purple);
+  font-family: 'Roboto', sans-serif;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 5em;
+  padding: 6em 0 0 0;
+}
+
+.logo {
+  width: 12em;
+  margin-top: -3em;
+  margin-bottom: 3em;
+  padding: 0 2em;
+  background: var(--purple);
+}
+
+.page-container {
+  box-shadow: 0px 0px 6px var(--pink);
+  border: 4px var(--pink) solid;
+  border-radius: 30px;
+  width: calc(100% - 4em);
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding-bottom: 4em;
+}
+
+h2 {
+  paint-order: stroke fill;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 4em;
+  letter-spacing: 0.305em;
+  color: var(--yellow);
+  text-shadow: -4px -3px 0px var(--pink);
+  transform: rotate(-4.4deg);
+  -webkit-text-stroke: 2px var(--pink);
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 0.5em;
+}
+
+.menu-input {
+  background: transparent;
+  border: 2px var(--blue) solid;
+  border-radius: 10px;
+  font-size: 1.5em;
+  width: 100%;
+  padding: 0.35em 0.5em;
+  color: var(--blue);
+}
+
+.menu-input::placeholder {
+  color: var(--blue);
+  opacity: 0.7;
+}
+
+/* ---------- Login ---------- */
+
+.login-container {
+  max-width: 520px;
+  padding-bottom: 3em;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: 80%;
+  max-width: 360px;
+  margin-top: 1em;
+}
+
+.button-login {
+  appearance: none;
+  border: 0;
+  background: var(--pink);
+  font-size: 1.5em;
+  color: var(--purple);
+  font-weight: 600;
+  padding: 0.5em 1em;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.button-login:hover {
+  background: var(--yellow);
+}
+
+.login-error {
+  color: var(--purple);
+  background: var(--pink);
+  font-weight: 600;
+  padding: 0.75em 1.5em;
+  border-radius: 12px;
+  margin-bottom: 1em;
+}
+
+/* ---------- Orders ---------- */
+
+.orders-container {
+  align-items: stretch;
+  padding-left: 2.5em;
+  padding-right: 2.5em;
+}
+
+.orders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+}
+
+.orders-header h2 {
+  margin-bottom: 0.25em;
+  text-align: left;
+}
+
+.button-logout {
+  appearance: none;
+  background: transparent;
+  border: 2px var(--blue) solid;
+  color: var(--blue);
+  font-size: 1em;
+  font-weight: 600;
+  padding: 0.5em 1.25em;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.button-logout:hover {
+  color: var(--pink);
+  border-color: var(--pink);
+}
+
+.search-form {
+  display: flex;
+  gap: 0.75em;
+  width: 100%;
+  margin-bottom: 2em;
+}
+
+.button-search {
+  appearance: none;
+  border: 0;
+  background: var(--blue);
+  font-size: 1.25em;
+  color: var(--purple);
+  font-weight: 600;
+  padding: 0.3em 1.25em;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease;
+  white-space: nowrap;
+}
+
+.button-search:hover {
+  background: var(--yellow);
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--blue);
+  font-size: 1.1em;
+}
+
+.orders-table th {
+  text-align: left;
+  color: var(--yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8em;
+  padding: 0.75em 1em;
+  border-bottom: 2px solid var(--pink);
+  white-space: nowrap;
+}
+
+.orders-table td {
+  padding: 0.85em 1em;
+  border-bottom: 2px dotted rgba(0, 196, 245, 0.35);
+  vertical-align: top;
+}
+
+.order-id {
+  font-family: monospace;
+  color: #fff;
+  word-break: break-all;
+}
+
+.empty-row {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 2.5em 1em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.badge-placed {
+  background: rgba(0, 196, 245, 0.2);
+  color: var(--blue);
+  border: 1px solid var(--blue);
+}
+
+.badge-prepared {
+  background: rgba(250, 255, 0, 0.15);
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+}
+
+.badge-picked_up {
+  background: rgba(61, 250, 139, 0.15);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.page-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2em;
+  align-items: center;
+  justify-content: flex-end;
+  color: rgba(255, 255, 255, 0.5);
+  padding-bottom: 3em;
+}
+
+.page-footer img {
+  width: 8em;
+}

@@ -38,6 +38,43 @@ type PendingOrderItem struct {
 	Ready bool   `json:"ready"`
 }
 
+type OrderReport struct {
+	OrderID string             `json:"orderId"`
+	Items   []PendingOrderItem `json:"items"`
+	Status  string             `json:"status"`
+}
+
+// reportOrder lets the admin portal keep a persistent history of every order as
+// it moves through the shop. It is best-effort: if the admin service is not
+// configured or unreachable, the kitchen keeps working as usual.
+func reportOrder(status string, p PendingOrder) {
+	adminURL := os.Getenv("ADMIN")
+	if adminURL == "" {
+		return
+	}
+
+	report := OrderReport{OrderID: p.OrderID, Items: p.Items, Status: status}
+	buff := new(bytes.Buffer)
+	if err := json.NewEncoder(buff).Encode(report); err != nil {
+		fmt.Printf("failed to encode order report for %s: %s\n", p.OrderID, err)
+		return
+	}
+
+	r, err := http.Post(adminURL+"/api/orders", "application/json", buff)
+	if err != nil {
+		fmt.Printf("failed to report order %s as %s: %s\n", p.OrderID, status, err)
+		return
+	}
+	defer r.Body.Close()
+
+	if r.StatusCode >= 400 {
+		fmt.Printf("failed to report order %s as %s: %d %s\n", p.OrderID, status, r.StatusCode, r.Status)
+		return
+	}
+
+	fmt.Printf("reported order %s as %s to the admin portal 🧾\n", p.OrderID, status)
+}
+
 func CreatePendingOrder(receiptHandle string, orderID string, f FoodOrder) PendingOrder {
 	p := PendingOrder{
 		OrderID:       orderID,
@@ -53,6 +90,9 @@ func CreatePendingOrder(receiptHandle string, orderID string, f FoodOrder) Pendi
 	}
 
 	pendingOrders[orderID] = p
+
+	// record the order as placed so it shows up in the admin history
+	go reportOrder("placed", p)
 
 	return p
 }
@@ -70,6 +110,8 @@ func MarkItemReady(f FoodReady) {
 		if k.IsReady() {
 			fmt.Printf("Order '%s' is ready 🛎️!", f.OrderID)
 			fmt.Println()
+			// record the order as prepared before sending it off for the check
+			go reportOrder("prepared", k)
 			k.OrderCheck()
 		}
 
