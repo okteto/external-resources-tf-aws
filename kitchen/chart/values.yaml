@@ -1,8 +1,9 @@
 replicaCount: 1
 
 image: external-resources-aws-demo-kitchen:latest
-queue: 
+queue:
 check:
+admin:
 credentials:
   secret:
     name: aws-credentials

@@ -1,7 +1,8 @@
 replicaCount: 1
 
 image: external-resources-aws-demo-check:latest
-bucket: 
+bucket:
+admin:
 credentials:
   secret:
     name: aws-credentials

@@ -1,0 +1,35 @@
+replicaCount: 1
+
+image: postgres:16
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Credentials for the database. The Oktaco Shop admin portal reads these to
+# connect and store the order history.
+auth:
+  username: oktaco
+  password: oktaco
+  database: oktaco
+
+service:
+  type: ClusterIP
+  port: 5432
+
+# The order history needs to be persistent, so a PersistentVolumeClaim is used.
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClassName: ""
+
+podSecurityContext: {}
+
+securityContext: {}
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

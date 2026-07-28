@@ -54,6 +54,22 @@ $ okteto up kitchen
 $ okteto up check
 ```
 
+## Admin portal
+
+The Admin portal shows the persistent history of every order as it moves through the shop
+(placed → prepared → picked up). Orders are stored in a PostgreSQL database that is deployed
+into the namespace with Helm (no AWS services required).
+
+Open the `admin` endpoint from the Okteto dashboard and log in with:
+
+```
+username: admin
+password: password
+```
+
+From there you can search the order history and see the status of each order. The Kitchen and
+Check microservices report status changes to the portal automatically.
+
 ## Run the end to end tests
 
 To run the e2d tests directly in Okteto, execute the command below.

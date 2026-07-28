@@ -1,0 +1,60 @@
+replicaCount: 1
+
+image: external-resources-aws-demo-admin:latest
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Credentials required to log into the admin portal.
+admin:
+  user: admin
+  password: password
+  sessionSecret: oktaco-admin-secret
+
+# Connection to the PostgreSQL database that stores the order history.
+# The password is read from the secret created by the postgres chart.
+database:
+  host: postgres
+  port: 5432
+  user: oktaco
+  name: oktaco
+  passwordSecret:
+    name: postgres-credentials
+    key: POSTGRES_PASSWORD
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 3000
+
+ingress:
+  enabled: true
+  className: ""
+  annotations:
+    dev.okteto.com/generate-host: "admin"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
